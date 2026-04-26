@@ -1,0 +1,91 @@
+<section class="min-h-screen flex items-center justify-center px-6 py-20 bg-gray-950">
+  <div class="max-w-md w-full relative">
+    <div class="absolute -inset-1 bg-gradient-to-r from-purple-600 to-blue-600 rounded-[2.5rem] blur opacity-20 transition duration-1000"></div>
+    
+    <div class="relative bg-gray-900 rounded-[2.5rem] border border-white/10 p-10 shadow-2xl">
+      <div class="text-center mb-10">
+        <h2 class="text-4xl font-black tracking-tighter text-white uppercase italic mb-2">Welcome Back</h2>
+        <p class="text-gray-500 font-bold uppercase tracking-widest text-[10px]">Access your cinematic vault</p>
+      </div>
+
+      <!-- Success Message -->
+      @if (loginSuccess) {
+        <div class="mb-8 p-4 bg-green-500/10 border border-green-500/50 rounded-2xl text-center animate-pulse">
+          <p class="text-green-500 font-black uppercase tracking-[0.3em] text-[10px]">Access Granted! Redirecting...</p>
+        </div>
+      }
+
+      <form (ngSubmit)="onLogin()" #loginForm="ngForm" class="space-y-6">
+        <!-- Email -->
+        <div>
+          <label class="block text-[10px] font-black uppercase tracking-[0.2em] text-gray-500 mb-2 ml-4">Email Address</label>
+          <input 
+            [(ngModel)]="credentials.email" 
+            name="email" 
+            #email="ngModel"
+            type="email" 
+            required 
+            email
+            class="w-full bg-white/5 border rounded-2xl px-6 py-4 text-white focus:outline-none transition-all font-medium"
+            [class.border-red-500]="email.invalid && email.touched"
+            [class.border-white]="!email.touched || email.valid"
+            [class.border-opacity-10]="!email.touched || email.valid"
+            [class.border-green-500]="email.valid && email.touched"
+            placeholder="your&#64;email.com"
+          >
+          @if (email.invalid && email.touched) {
+            <div class="mt-2 ml-4 text-[10px] font-bold text-red-500 uppercase tracking-widest">
+              @if (email.errors?.['required']) { <span>Email is required</span> }
+              @if (email.errors?.['email']) { <span>Invalid email format</span> }
+            </div>
+          }
+        </div>
+
+        <!-- Password -->
+        <div>
+          <label class="block text-[10px] font-black uppercase tracking-[0.2em] text-gray-500 mb-2 ml-4">Password</label>
+          <input 
+            [(ngModel)]="credentials.password" 
+            name="password" 
+            #password="ngModel"
+            type="password" 
+            required
+            class="w-full bg-white/5 border rounded-2xl px-6 py-4 text-white focus:outline-none transition-all font-medium"
+            [class.border-red-500]="password.invalid && password.touched"
+            [class.border-white]="!password.touched || password.valid"
+            [class.border-opacity-10]="!password.touched || password.valid"
+            [class.border-green-500]="password.valid && password.touched"
+            placeholder="••••••••"
+          >
+          @if (password.invalid && password.touched) {
+            <div class="mt-2 ml-4 text-[10px] font-bold text-red-500 uppercase tracking-widest">
+              <span>Password is required</span>
+            </div>
+          }
+        </div>
+
+        <button 
+          type="submit" 
+          [disabled]="loginForm.invalid || loginSuccess"
+          class="w-full font-black uppercase tracking-[0.2em] py-5 rounded-2xl transition-all shadow-xl active:scale-95 text-xs mt-4"
+          [class.bg-blue-600]="loginForm.valid && !loginSuccess"
+          [class.text-white]="loginForm.valid && !loginSuccess"
+          [class.shadow-blue-600]="loginForm.valid && !loginSuccess"
+          [class.shadow-opacity-20]="loginForm.valid && !loginSuccess"
+          [class.bg-gray-800]="loginForm.invalid || loginSuccess"
+          [class.text-gray-600]="loginForm.invalid || loginSuccess"
+          [class.cursor-not-allowed]="loginForm.invalid || loginSuccess"
+        >
+          Sign In
+        </button>
+      </form>
+
+      <div class="mt-8 text-center">
+        <p class="text-gray-500 text-[10px] font-bold uppercase tracking-widest">
+          New to DripStore? 
+          <a routerLink="/Register" [queryParams]="{ returnUrl: returnUrl }" class="text-blue-500 hover:text-blue-400 transition-colors ml-2">Create Account</a>
+        </p>
+      </div>
+    </div>
+  </div>
+</section>

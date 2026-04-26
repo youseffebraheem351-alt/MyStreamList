@@ -1,0 +1,123 @@
+<section class="container mx-auto px-4 py-12">
+  <div class="flex flex-col md:flex-row md:items-center justify-between mb-12 border-l-4 border-purple-600 pl-6">
+    <div>
+      <h2 class="text-5xl font-black tracking-tighter text-gray-900 dark:text-white uppercase italic">Popular TV Shows</h2>
+      <p class="text-gray-500 font-bold uppercase tracking-widest text-[11px] mt-2 italic">Trending series across the globe</p>
+    </div>
+
+    <!-- Smart Filter -->
+    <div class="flex flex-wrap gap-4 mt-8 md:mt-0">
+      <div class="relative">
+        <select 
+          [ngModel]="selectedGenre()" 
+          (ngModelChange)="selectedGenre.set($event); onFilterChange()"
+          class="bg-gray-100 dark:bg-white/5 border border-gray-200 dark:border-white/10 text-gray-900 dark:text-white text-[10px] font-black uppercase tracking-widest px-6 py-3 rounded-2xl focus:outline-none focus:border-purple-600 transition-all appearance-none cursor-pointer min-w-[150px]">
+          <option value="" class="bg-white dark:bg-gray-950 text-gray-900 dark:text-white">All Genres</option>
+          @for (genre of genres; track genre.id) {
+            <option [value]="genre.id" class="bg-white dark:bg-gray-950 text-gray-900 dark:text-white">{{genre.name}}</option>
+          }
+        </select>
+        <div class="absolute right-4 top-1/2 -translate-y-1/2 pointer-events-none text-gray-500">
+          <svg class="w-3 h-3" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="3" d="M19 9l-7 7-7-7"/></svg>
+        </div>
+      </div>
+
+      <div class="relative">
+        <input 
+          [ngModel]="selectedYear()" 
+          (ngModelChange)="selectedYear.set($event); onFilterChange()"
+          type="number" 
+          placeholder="Year" 
+          class="bg-gray-100 dark:bg-white/5 border border-gray-200 dark:border-white/10 text-gray-900 dark:text-white text-[10px] font-black uppercase tracking-widest px-6 py-3 rounded-2xl focus:outline-none focus:border-purple-600 transition-all w-32"
+        >
+      </div>
+    </div>
+  </div>
+
+  <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-10">
+    @if (isLoading()) {
+      @for (i of [1,2,3,4,5,6,7,8,9,10]; track i) {
+        <div class="bg-gray-100 dark:bg-gray-900 rounded-[2rem] aspect-[2/3] animate-pulse border border-gray-200 dark:border-white/5">
+          <div class="w-full h-full bg-gray-200 dark:bg-white/5"></div>
+        </div>
+      }
+    } @else {
+      @for (tv of tvShows; track tv.id) {
+        <div [routerLink]="['/DetailsPage', 'tv', tv.id]"
+          class="group relative bg-white dark:bg-gray-900 rounded-[2rem] overflow-hidden border border-gray-100 dark:border-white/5 hover:border-purple-600/50 transition-all duration-700 cursor-pointer shadow-2xl">
+          
+          <!-- Poster with Cinematic Effects -->
+          <div class="relative overflow-hidden aspect-[2/3]">
+            <img [src]="imgPrefix + tv.poster_path" [alt]="tv.name"
+              class="w-full h-full object-cover transition-transform duration-1000 group-hover:scale-110">
+            
+            <!-- Smart Overlay -->
+            <div class="absolute inset-0 bg-gradient-to-t from-gray-950 via-transparent to-transparent opacity-80"></div>
+            
+            <!-- Favorite Action -->
+            <button (click)="toggleFav($event, tv)" 
+              class="absolute top-5 left-5 w-12 h-12 rounded-2xl backdrop-blur-2xl flex items-center justify-center transition-all duration-300 z-20 group/fav"
+              [class.bg-purple-600]="favService.isFavorite(tv.id)"
+              [class.bg-black]="!favService.isFavorite(tv.id)"
+              [class.bg-opacity-40]="!favService.isFavorite(tv.id)"
+              [class.border]="!favService.isFavorite(tv.id)"
+              [class.border-white]="!favService.isFavorite(tv.id)"
+              [class.border-opacity-10]="!favService.isFavorite(tv.id)">
+              <svg class="w-6 h-6 transition-transform group-hover/fav:scale-125" [class.fill-white]="favService.isFavorite(tv.id)" [class.stroke-white]="!favService.isFavorite(tv.id)" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4.318 6.318a4.5 4.5 0 000 6.364L12 20.364l7.682-7.682a4.5 4.5 0 00-6.364-6.364L12 7.636l-1.318-1.318a4.5 4.5 0 00-6.364 0z" />
+              </svg>
+            </button>
+
+            <!-- Rating Float -->
+            <div class="absolute top-5 right-5 backdrop-blur-2xl bg-white/10 border border-white/10 text-white text-xs font-black px-4 py-2 rounded-2xl flex items-center gap-2 shadow-2xl">
+              <span class="text-yellow-400">★</span>
+              {{tv.vote_average.toFixed(1)}}
+            </div>
+
+            <!-- TV Series Badge -->
+            <div class="absolute bottom-32 left-8 bg-purple-600 text-white text-[9px] font-black px-3 py-1 rounded-lg uppercase tracking-widest shadow-xl opacity-0 group-hover:opacity-100 transition-opacity">Series</div>
+
+            <!-- Title & Tags on Hover -->
+            <div class="absolute inset-x-0 bottom-0 p-8 translate-y-6 group-hover:translate-y-0 opacity-0 group-hover:opacity-100 transition-all duration-500">
+               <h3 class="text-white font-black text-2xl leading-none uppercase italic tracking-tighter mb-2">{{tv.name}}</h3>
+               <p class="text-gray-400 text-xs line-clamp-2 font-medium leading-relaxed mb-4">{{tv.overview}}</p>
+               <div class="flex gap-2">
+                 <span class="px-3 py-1 bg-white text-black text-[9px] font-black rounded-lg uppercase tracking-widest">Episodes</span>
+                 <span class="px-3 py-1 bg-white/10 backdrop-blur-md text-[9px] font-black rounded-lg uppercase tracking-widest text-white border border-white/10">Stream</span>
+               </div>
+            </div>
+          </div>
+
+          <!-- Static Minimal Footer -->
+          <div class="p-6 group-hover:opacity-0 transition-opacity duration-300">
+            <h3 class="font-black text-gray-900 dark:text-white text-sm uppercase tracking-tight truncate">{{tv.name}}</h3>
+            <div class="flex items-center gap-3 mt-2">
+              <span class="text-[10px] font-black text-gray-500 uppercase">{{tv.first_air_date | date:'yyyy'}}</span>
+              <span class="w-1 h-1 bg-gray-200 dark:bg-gray-700 rounded-full"></span>
+              <span class="text-[9px] font-black text-purple-500 uppercase tracking-widest italic">New Seasons</span>
+            </div>
+          </div>
+        </div>
+      }
+    }
+  </div>
+
+  <!-- Pagination UI -->
+  <div class="flex items-center justify-center gap-4 mt-20">
+    <button (click)="prevPage()" [disabled]="currentPage() === 1" 
+      class="w-14 h-14 rounded-2xl bg-gray-100 dark:bg-white/5 border border-gray-200 dark:border-white/10 flex items-center justify-center text-gray-500 dark:text-white disabled:opacity-20 disabled:cursor-not-allowed hover:bg-purple-600 hover:border-purple-600 hover:text-white transition-all group">
+      <svg class="w-6 h-6 group-hover:-translate-x-1 transition-transform" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7"/></svg>
+    </button>
+    
+    <div class="flex items-center gap-2">
+      <span class="w-14 h-14 rounded-2xl bg-purple-600 flex items-center justify-center text-white font-black text-lg shadow-lg shadow-purple-600/20 italic">{{currentPage()}}</span>
+      <span class="text-gray-400 dark:text-gray-600 font-black italic">/</span>
+      <span class="text-gray-500 dark:text-gray-400 font-black italic">{{totalPages()}}</span>
+    </div>
+
+    <button (click)="nextPage()" [disabled]="currentPage() === totalPages()" 
+      class="w-14 h-14 rounded-2xl bg-gray-100 dark:bg-white/5 border border-gray-200 dark:border-white/10 flex items-center justify-center text-gray-500 dark:text-white disabled:opacity-20 disabled:cursor-not-allowed hover:bg-purple-600 hover:border-purple-600 hover:text-white transition-all group">
+      <svg class="w-6 h-6 group-hover:translate-x-1 transition-transform" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/></svg>
+    </button>
+  </div>
+</section>

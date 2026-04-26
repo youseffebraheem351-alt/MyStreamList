@@ -1,0 +1,171 @@
+<nav class="bg-white/80 dark:bg-gray-950/80 backdrop-blur-xl fixed w-full z-50 top-0 start-0 border-b border-gray-200 dark:border-white/5 transition-colors duration-500">
+  <div class="max-w-screen-xl flex flex-wrap items-center justify-between mx-auto px-4 sm:px-6 lg:px-8 h-16 md:h-20">
+    <a routerLink="/Home" class="flex items-center space-x-3 rtl:space-x-reverse group">
+      <div class="w-10 h-10 bg-gradient-to-br from-blue-600 to-purple-600 rounded-xl flex items-center justify-center shadow-lg shadow-blue-500/20 group-hover:rotate-12 transition-transform">
+        <span class="text-white font-black text-xl">D</span>
+      </div>
+      <span class="self-center text-2xl font-black tracking-tighter text-gray-900 dark:text-white uppercase italic group-hover:text-blue-500 transition-colors">CineVault</span>
+    </a>
+
+    <div class="flex md:order-2 space-x-4 items-center">
+      <!-- Advanced Search Engine -->
+      <div class="relative hidden lg:block mr-4">
+        <div class="relative group">
+          <input 
+            [ngModel]="searchQuery()" 
+            (ngModelChange)="searchQuery.set($event); onSearch()"
+            type="text" 
+            placeholder="Quick search..." 
+            class="bg-gray-100 dark:bg-white/5 border border-gray-200 dark:border-white/10 rounded-full px-5 py-2.5 text-[11px] text-gray-900 dark:text-white focus:outline-none focus:border-blue-500 focus:bg-gray-200 dark:focus:bg-white/10 w-48 focus:w-64 transition-all font-black uppercase tracking-widest"
+          >
+          <svg class="w-4 h-4 absolute right-4 top-3 text-gray-500 group-focus-within:text-blue-500 transition-colors" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="3" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/></svg>
+        </div>
+
+        <!-- Quick Results Modal -->
+        @if (showResults() && searchResults().length > 0) {
+          <div class="absolute top-12 right-0 w-80 bg-white/95 dark:bg-gray-900/95 backdrop-blur-2xl border border-gray-200 dark:border-white/10 rounded-[2rem] shadow-2xl overflow-hidden z-[100] animate-in fade-in slide-in-from-top-4 duration-300">
+            <div class="p-4 border-b border-gray-100 dark:border-white/5 bg-gray-50 dark:bg-white/5">
+              <p class="text-[9px] font-black uppercase tracking-widest text-blue-500">Top Matches</p>
+            </div>
+            <div class="max-h-96 overflow-y-auto">
+              @for (item of searchResults(); track item.id) {
+                <div (click)="goToDetails(item)" class="flex items-center gap-4 p-4 hover:bg-gray-50 dark:hover:bg-white/5 cursor-pointer transition-colors border-b border-gray-100 dark:border-white/5 last:border-0 group">
+                  <div class="w-12 h-16 rounded-lg overflow-hidden shrink-0 bg-gray-200 dark:bg-gray-800">
+                    @if (item.poster_path) {
+                      <img [src]="imgPrefix + item.poster_path" class="w-full h-full object-cover group-hover:scale-110 transition-transform duration-500">
+                    } @else {
+                      <div class="w-full h-full flex items-center justify-center text-gray-400 dark:text-gray-700 font-black text-[8px] uppercase">No Img</div>
+                    }
+                  </div>
+                  <div class="flex-grow min-w-0">
+                    <h4 class="text-[11px] font-black text-gray-900 dark:text-white truncate uppercase tracking-tight">{{item.title || item.name}}</h4>
+                    <div class="flex items-center gap-2 mt-1">
+                      <span class="text-[8px] px-1.5 py-0.5 rounded bg-blue-500/10 dark:bg-blue-500/20 text-blue-600 dark:text-blue-400 font-black uppercase tracking-tighter">{{item.media_type}}</span>
+                      <p class="text-[9px] text-gray-500 font-bold uppercase tracking-widest italic">{{(item.release_date || item.first_air_date) | date:'yyyy'}}</p>
+                    </div>
+                  </div>
+                </div>
+              }
+            </div>
+            <a [routerLink]="['/SearchPage']" [queryParams]="{q: searchQuery()}" (click)="showResults.set(false)" class="block p-4 bg-blue-600 hover:bg-blue-700 text-center text-white text-[10px] font-black uppercase tracking-widest transition-colors">
+              See All Results
+            </a>
+          </div>
+        }
+      </div>
+
+      <!-- Theme Toggle -->
+      <button (click)="themeService.toggleTheme()" class="p-2 text-gray-500 dark:text-gray-400 hover:text-blue-600 dark:hover:text-white transition-colors group">
+        @if (themeService.darkMode()) {
+          <svg class="w-6 h-6 group-hover:rotate-12 transition-transform" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364-6.364l-.707.707M6.364 17.364l-.707.707M6.364 6.364l.707-.707m12.728 12.728l.707-.707M12 8a4 4 0 100 8 4 4 0 000-8z" />
+          </svg>
+        } @else {
+          <svg class="w-6 h-6 group-hover:-rotate-12 transition-transform" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z" />
+          </svg>
+        }
+      </button>
+
+      <!-- Favorites Count Badge (Only if logged in) -->
+      @if (authService.isLoggedIn()) {
+        <a routerLink="/Favorites" class="relative p-2 text-gray-500 dark:text-gray-400 hover:text-blue-600 dark:hover:text-white transition-colors group">
+          <svg class="w-7 h-7" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4.318 6.318a4.5 4.5 0 000 6.364L12 20.364l7.682-7.682a4.5 4.5 0 00-6.364-6.364L12 7.636l-1.318-1.318a4.5 4.5 0 00-6.364 0z" />
+          </svg>
+          @if (favService.favCount() > 0) {
+            <span class="absolute top-0 right-0 bg-red-600 text-white text-[10px] font-black w-5 h-5 flex items-center justify-center rounded-full border-2 border-white dark:border-gray-950 animate-bounce">
+              {{favService.favCount()}}
+            </span>
+          }
+        </a>
+
+        <!-- Logout Button -->
+        <button (click)="authService.logout()" class="hidden md:block bg-gray-100 dark:bg-white/5 hover:bg-gray-200 dark:hover:bg-white/10 border border-gray-200 dark:border-white/10 text-gray-900 dark:text-white font-black uppercase tracking-widest text-[9px] px-4 py-2 rounded-xl transition-all">
+          Logout
+        </button>
+      } @else {
+        <!-- Login/Register Links -->
+        <a routerLink="/Login" class="text-gray-900 dark:text-white font-black uppercase tracking-widest text-[10px] hover:text-blue-500 transition-colors">Login</a>
+        <a routerLink="/Register" class="bg-blue-600 hover:bg-blue-700 text-white font-black uppercase tracking-widest text-[9px] px-5 py-2.5 rounded-xl shadow-lg shadow-blue-600/20 transition-all hover:scale-105">Register</a>
+      }
+
+      <button
+        (click)="toggleMenu()"
+        type="button"
+        class="inline-flex items-center p-2 w-10 h-10 justify-center text-sm text-gray-500 dark:text-gray-400 rounded-xl md:hidden hover:bg-gray-100 dark:hover:bg-white/5 focus:outline-none"
+        [attr.aria-expanded]="isMenuOpen"
+        aria-controls="mobile-nav"
+        aria-label="Open menu"
+      >
+        <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16m-7 6h7"/></svg>
+      </button>
+    </div>
+
+    <!-- Desktop nav -->
+    <div class="hidden md:flex items-center justify-between w-auto md:order-1">
+      <ul class="flex font-black uppercase tracking-widest text-[11px] md:space-x-8 rtl:space-x-reverse">
+        <li>
+          <a routerLink="/Home" routerLinkActive="text-blue-500 bg-blue-500/10" class="block py-2 px-3 text-gray-500 dark:text-gray-400 rounded-lg hover:text-blue-600 dark:hover:text-white transition-all">Home</a>
+        </li>
+        <li>
+          <a routerLink="/MoviesPage" routerLinkActive="text-blue-500 bg-blue-500/10" class="block py-2 px-3 text-gray-500 dark:text-gray-400 rounded-lg hover:text-blue-600 dark:hover:text-white transition-all">Movies</a>
+        </li>
+        <li>
+          <a routerLink="/TVShowsPage" routerLinkActive="text-blue-500 bg-blue-500/10" class="block py-2 px-3 text-gray-500 dark:text-gray-400 rounded-lg hover:text-blue-600 dark:hover:text-white transition-all">TV Shows</a>
+        </li>
+      </ul>
+    </div>
+
+    <!-- Mobile drawer -->
+    @if (isMenuOpen) {
+      <div class="md:hidden fixed inset-0 z-50" (click)="setMenuOpen(false)">
+        <div class="absolute inset-0 bg-black/40 backdrop-blur-sm"></div>
+        <div
+          id="mobile-nav"
+          class="absolute left-4 right-4 top-20 bg-white/95 dark:bg-gray-900/95 border border-gray-200 dark:border-white/10 rounded-[2rem] shadow-2xl overflow-hidden"
+          (click)="$event.stopPropagation()"
+        >
+          <div class="p-5 flex items-center justify-between border-b border-gray-100 dark:border-white/5 bg-gray-50 dark:bg-white/5">
+            <p class="text-[10px] font-black uppercase tracking-widest text-gray-600 dark:text-gray-300">Menu</p>
+            <button (click)="setMenuOpen(false)" class="p-2 rounded-xl hover:bg-gray-100 dark:hover:bg-white/5 transition-colors" aria-label="Close menu">
+              <svg class="w-5 h-5 text-gray-600 dark:text-gray-300" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
+            </button>
+          </div>
+
+          <div class="p-4">
+            <ul class="flex flex-col font-black uppercase tracking-widest text-[11px] gap-2">
+              <li>
+                <a routerLink="/Home" (click)="setMenuOpen(false)" routerLinkActive="text-blue-500 bg-blue-500/10" class="block py-3 px-4 text-gray-700 dark:text-gray-200 rounded-2xl hover:bg-gray-50 dark:hover:bg-white/5 transition-all">Home</a>
+              </li>
+              <li>
+                <a routerLink="/MoviesPage" (click)="setMenuOpen(false)" routerLinkActive="text-blue-500 bg-blue-500/10" class="block py-3 px-4 text-gray-700 dark:text-gray-200 rounded-2xl hover:bg-gray-50 dark:hover:bg-white/5 transition-all">Movies</a>
+              </li>
+              <li>
+                <a routerLink="/TVShowsPage" (click)="setMenuOpen(false)" routerLinkActive="text-blue-500 bg-blue-500/10" class="block py-3 px-4 text-gray-700 dark:text-gray-200 rounded-2xl hover:bg-gray-50 dark:hover:bg-white/5 transition-all">TV Shows</a>
+              </li>
+
+              @if (authService.isLoggedIn()) {
+                <li class="pt-2 border-t border-gray-100 dark:border-white/5 mt-2">
+                  <a routerLink="/Favorites" (click)="setMenuOpen(false)" routerLinkActive="text-blue-500 bg-blue-500/10" class="block py-3 px-4 text-gray-700 dark:text-gray-200 rounded-2xl hover:bg-gray-50 dark:hover:bg-white/5 transition-all">Favorites</a>
+                </li>
+                <li>
+                  <button (click)="authService.logout(); setMenuOpen(false)" class="w-full text-left py-3 px-4 text-red-600 dark:text-red-400 rounded-2xl hover:bg-red-600/10 transition-colors font-black uppercase tracking-widest text-[11px]">
+                    Logout
+                  </button>
+                </li>
+              } @else {
+                <li class="pt-2 border-t border-gray-100 dark:border-white/5 mt-2">
+                  <a routerLink="/Login" (click)="setMenuOpen(false)" class="block py-3 px-4 text-gray-700 dark:text-gray-200 rounded-2xl hover:bg-gray-50 dark:hover:bg-white/5 transition-all">Login</a>
+                </li>
+                <li>
+                  <a routerLink="/Register" (click)="setMenuOpen(false)" class="block py-3 px-4 bg-blue-600 hover:bg-blue-700 text-white rounded-2xl transition-colors">Register</a>
+                </li>
+              }
+            </ul>
+          </div>
+        </div>
+      </div>
+    }
+  </div>
+</nav>

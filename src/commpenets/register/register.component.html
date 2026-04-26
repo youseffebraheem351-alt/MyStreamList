@@ -1,0 +1,112 @@
+<section class="min-h-screen flex items-center justify-center px-6 py-20 bg-gray-950">
+  <div class="max-w-md w-full relative">
+    <div class="absolute -inset-1 bg-gradient-to-r from-blue-600 to-purple-600 rounded-[2.5rem] blur opacity-20 transition duration-1000"></div>
+    
+    <div class="relative bg-gray-900 rounded-[2.5rem] border border-white/10 p-10 shadow-2xl">
+      <div class="text-center mb-10">
+        <h2 class="text-4xl font-black tracking-tighter text-white uppercase italic mb-2">Join the Vault</h2>
+        <p class="text-gray-500 font-bold uppercase tracking-widest text-[10px]">Create your cinematic account</p>
+      </div>
+
+      <form (ngSubmit)="onRegister()" #registerForm="ngForm" class="space-y-6">
+        <!-- Username -->
+        <div>
+          <label class="block text-[10px] font-black uppercase tracking-[0.2em] text-gray-500 mb-2 ml-4">Username</label>
+          <input 
+            [(ngModel)]="userData.username" 
+            name="username" 
+            #username="ngModel"
+            type="text" 
+            required 
+            minlength="3"
+            maxlength="15"
+            class="w-full bg-white/5 border rounded-2xl px-6 py-4 text-white focus:outline-none transition-all font-medium"
+            [class.border-red-500]="username.invalid && username.touched"
+            [class.border-white]="!username.touched || username.valid"
+            [class.border-opacity-10]="!username.touched || username.valid"
+            [class.border-green-500]="username.valid && username.touched"
+            placeholder="e.g. CinemaLover"
+          >
+          @if (username.invalid && username.touched) {
+            <div class="mt-2 ml-4 text-[10px] font-bold text-red-500 uppercase tracking-widest">
+              @if (username.errors?.['required']) { <span>Username is required</span> }
+              @if (username.errors?.['minlength']) { <span>Too short (Min 3 chars)</span> }
+            </div>
+          }
+        </div>
+
+        <!-- Email -->
+        <div>
+          <label class="block text-[10px] font-black uppercase tracking-[0.2em] text-gray-500 mb-2 ml-4">Email Address</label>
+          <input 
+            [(ngModel)]="userData.email" 
+            name="email" 
+            #email="ngModel"
+            type="email" 
+            required 
+            email
+            class="w-full bg-white/5 border rounded-2xl px-6 py-4 text-white focus:outline-none transition-all font-medium"
+            [class.border-red-500]="email.invalid && email.touched"
+            [class.border-white]="!email.touched || email.valid"
+            [class.border-opacity-10]="!email.touched || email.valid"
+            [class.border-green-500]="email.valid && email.touched"
+            placeholder="your&#64;email.com"
+          >
+          @if (email.invalid && email.touched) {
+            <div class="mt-2 ml-4 text-[10px] font-bold text-red-500 uppercase tracking-widest">
+              @if (email.errors?.['required']) { <span>Email is required</span> }
+              @if (email.errors?.['email']) { <span>Invalid email format</span> }
+            </div>
+          }
+        </div>
+
+        <!-- Password -->
+        <div>
+          <label class="block text-[10px] font-black uppercase tracking-[0.2em] text-gray-500 mb-2 ml-4">Password</label>
+          <input 
+            [(ngModel)]="userData.password" 
+            name="password" 
+            #password="ngModel"
+            type="password" 
+            required 
+            pattern="[a-zA-Z][0-9]{5}"
+            class="w-full bg-white/5 border rounded-2xl px-6 py-4 text-white focus:outline-none transition-all font-medium"
+            [class.border-red-500]="password.invalid && password.touched"
+            [class.border-white]="!password.touched || password.valid"
+            [class.border-opacity-10]="!password.touched || password.valid"
+            [class.border-green-500]="password.valid && password.touched"
+            placeholder="e.g. A12345"
+          >
+          @if (password.invalid && password.touched) {
+            <div class="mt-2 ml-4 text-[10px] font-bold text-red-500 uppercase tracking-widest">
+              @if (password.errors?.['required']) { <span>Password is required</span> }
+              @if (password.errors?.['pattern']) { <span>Must be: 1 Letter + 5 Numbers (6 total)</span> }
+            </div>
+          }
+        </div>
+
+        <button 
+          type="submit" 
+          [disabled]="registerForm.invalid"
+          class="w-full font-black uppercase tracking-[0.2em] py-5 rounded-2xl transition-all shadow-xl active:scale-95 text-xs mt-4"
+          [class.bg-blue-600]="registerForm.valid"
+          [class.text-white]="registerForm.valid"
+          [class.shadow-blue-600]="registerForm.valid"
+          [class.shadow-opacity-20]="registerForm.valid"
+          [class.bg-gray-800]="registerForm.invalid"
+          [class.text-gray-600]="registerForm.invalid"
+          [class.cursor-not-allowed]="registerForm.invalid"
+        >
+          Create Account
+        </button>
+      </form>
+
+      <div class="mt-8 text-center">
+        <p class="text-gray-500 text-[10px] font-bold uppercase tracking-widest">
+          Already a member? 
+          <a routerLink="/Login" [queryParams]="{ returnUrl: returnUrl }" class="text-blue-500 hover:text-blue-400 transition-colors ml-2">Sign In</a>
+        </p>
+      </div>
+    </div>
+  </div>
+</section>

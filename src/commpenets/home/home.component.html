@@ -1,0 +1,77 @@
+<section class="container mx-auto px-4 py-12">
+  <div class="flex flex-col md:flex-row md:items-center justify-between mb-12 gap-4">
+    <div class="border-l-4 border-blue-600 pl-6">
+      <h2 class="text-4xl font-black tracking-tighter text-gray-900 dark:text-white uppercase italic">Trending Now</h2>
+      <p class="text-gray-500 font-bold uppercase tracking-widest text-[10px] mt-1">Curated picks for you</p>
+    </div>
+    <div class="flex gap-2">
+       <span class="px-4 py-2 bg-gray-100 dark:bg-white/5 rounded-full text-[10px] font-black uppercase tracking-widest text-gray-500 dark:text-gray-400 border border-gray-200 dark:border-white/5">Movies</span>
+       <span class="px-4 py-2 bg-gray-100 dark:bg-white/5 rounded-full text-[10px] font-black uppercase tracking-widest text-gray-500 dark:text-gray-400 border border-gray-200 dark:border-white/5">Series</span>
+    </div>
+  </div>
+
+  <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-8">
+    @for (item of trendingItems; track item.id) {
+    <div [routerLink]="['/DetailsPage', item.media_type, item.id]"
+      class="group relative bg-white dark:bg-gray-900 rounded-3xl overflow-hidden border border-gray-100 dark:border-white/5 hover:border-blue-500/50 transition-all duration-500 cursor-pointer shadow-2xl hover:shadow-blue-500/10">
+
+      <!-- Image Wrapper -->
+      <div class="relative overflow-hidden aspect-[2/3]">
+        <img [src]="imgPrefix + item.poster_path" [alt]="item.title"
+          class="w-full h-full object-cover transition-transform duration-700 group-hover:scale-110 group-hover:rotate-1">
+
+        <!-- Cinematic Overlay -->
+        <div class="absolute inset-0 bg-gradient-to-t from-gray-950 via-transparent to-transparent opacity-60 group-hover:opacity-90 transition-opacity duration-500"></div>
+        
+        <!-- Favorite Action -->
+        <button (click)="toggleFav($event, item)" 
+          class="absolute top-4 left-4 w-10 h-10 rounded-xl backdrop-blur-2xl flex items-center justify-center transition-all duration-300 z-20 group/fav"
+          [class.bg-red-600]="favService.isFavorite(item.id)"
+          [class.bg-black]="!favService.isFavorite(item.id)"
+          [class.bg-opacity-40]="!favService.isFavorite(item.id)"
+          [class.border]="!favService.isFavorite(item.id)"
+          [class.border-white]="!favService.isFavorite(item.id)"
+          [class.border-opacity-10]="!favService.isFavorite(item.id)">
+          <svg class="w-5 h-5 transition-transform group-hover/fav:scale-125" [class.fill-white]="favService.isFavorite(item.id)" [class.stroke-white]="!favService.isFavorite(item.id)" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4.318 6.318a4.5 4.5 0 000 6.364L12 20.364l7.682-7.682a4.5 4.5 0 00-6.364-6.364L12 7.636l-1.318-1.318a4.5 4.5 0 00-6.364 0z" />
+          </svg>
+        </button>
+
+        <!-- Hover Content -->
+        <div class="absolute inset-0 flex flex-col justify-end p-6 translate-y-4 group-hover:translate-y-0 opacity-0 group-hover:opacity-100 transition-all duration-500">
+           <p class="text-[10px] text-blue-400 font-black uppercase tracking-[0.2em] mb-2">Cinematic Preview</p>
+           <h4 class="text-white font-black text-xl leading-tight mb-4 uppercase italic tracking-tighter">{{item.title || item.name}}</h4>
+           <div class="flex gap-2">
+             <span class="px-3 py-1.5 bg-white text-black text-[9px] font-black rounded-lg uppercase tracking-widest">Details</span>
+             <span class="px-3 py-1.5 bg-white/10 backdrop-blur-md text-white text-[9px] font-black rounded-lg uppercase tracking-widest border border-white/10">Watch</span>
+           </div>
+        </div>
+
+        <!-- Floating Badge -->
+        <div class="absolute top-4 right-4 backdrop-blur-xl bg-black/40 border border-white/10 text-white text-[10px] font-black px-3 py-2 rounded-2xl flex items-center gap-2 shadow-xl">
+          <span class="text-yellow-400">★</span>
+          {{item.vote_average.toFixed(1)}}
+        </div>
+      </div>
+
+      <!-- Static Info (Visible when not hovering) -->
+      <div class="p-5 group-hover:opacity-0 transition-opacity duration-300">
+        <h3 class="text-sm font-black text-gray-900 dark:text-white truncate uppercase tracking-tight">
+          {{item.title || item.name}}
+        </h3>
+        <div class="flex items-center justify-between mt-2">
+          <span class="text-[10px] font-bold text-gray-500 uppercase tracking-widest">{{(item.release_date || item.first_air_date) | date:'yyyy'}}</span>
+          <span class="text-[9px] px-2 py-1 bg-gray-100 dark:bg-white/5 text-gray-500 dark:text-gray-400 rounded-md border border-gray-200 dark:border-white/5 uppercase font-black tracking-tighter">
+            {{item.media_type}}
+          </span>
+        </div>
+      </div>
+    </div>
+    } @empty {
+    <div class="col-span-full flex flex-col items-center py-40">
+      <div class="w-16 h-16 border-4 border-blue-600 border-t-transparent rounded-full animate-spin"></div>
+      <p class="text-gray-500 font-black uppercase tracking-[0.3em] mt-8 text-xs animate-pulse">Loading Universe...</p>
+    </div>
+    }
+  </div>
+</section>

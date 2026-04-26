@@ -1,0 +1,89 @@
+<section class="container mx-auto px-6 py-12">
+  <!-- Senior Search Bar -->
+  <div class="max-w-4xl mx-auto mb-20">
+    <div class="relative group">
+      <div class="absolute -inset-1 bg-gradient-to-r from-blue-600 to-purple-600 rounded-[2.5rem] blur opacity-25 group-focus-within:opacity-100 transition duration-1000"></div>
+      <div class="relative bg-white dark:bg-gray-900 rounded-[2.5rem] border border-gray-100 dark:border-white/10 flex items-center p-2">
+        <div class="pl-6 text-gray-400">
+          <svg class="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/></svg>
+        </div>
+        <input 
+          [(ngModel)]="searchQuery" 
+          (input)="search()"
+          type="text" 
+          placeholder="Search for movies, series, or actors..." 
+          class="w-full bg-transparent border-none focus:ring-0 text-gray-900 dark:text-white placeholder-gray-400 px-6 py-4 text-xl font-medium tracking-tight"
+        >
+        <button class="bg-blue-600 hover:bg-blue-700 text-white font-black uppercase tracking-widest text-xs px-10 py-5 rounded-[2rem] transition-all shadow-xl shadow-blue-600/20 active:scale-95">
+          Find
+        </button>
+      </div>
+    </div>
+    @if (isSearching()) {
+      <div class="mt-4 flex items-center justify-center gap-3">
+        <div class="w-2 h-2 bg-blue-500 rounded-full animate-bounce"></div>
+        <div class="w-2 h-2 bg-blue-500 rounded-full animate-bounce [animation-delay:0.2s]"></div>
+        <div class="w-2 h-2 bg-blue-500 rounded-full animate-bounce [animation-delay:0.4s]"></div>
+        <span class="text-[10px] font-black uppercase tracking-[0.3em] text-gray-500">Scanning Database</span>
+      </div>
+    }
+  </div>
+
+  <!-- Search Results Grid -->
+  @if (searchResults().length > 0) {
+    <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-10">
+      @for (item of searchResults(); track item.id) {
+        <div [routerLink]="['/DetailsPage', item.media_type || (item.title ? 'movie' : 'tv'), item.id]"
+          class="group relative bg-white dark:bg-gray-900 rounded-[2rem] overflow-hidden border border-gray-100 dark:border-white/5 hover:border-blue-600/50 transition-all duration-700 cursor-pointer shadow-2xl">
+          
+          <div class="relative overflow-hidden aspect-[2/3]">
+            @if (item.poster_path) {
+              <img [src]="imgPrefix + item.poster_path" [alt]="item.title || item.name" class="w-full h-full object-cover transition-transform duration-1000 group-hover:scale-110">
+            } @else {
+              <div class="w-full h-full bg-gray-100 dark:bg-gray-800 flex items-center justify-center italic text-gray-400 dark:text-gray-600 font-black uppercase text-[10px]">No Image</div>
+            }
+            
+            <div class="absolute inset-0 bg-gradient-to-t from-gray-950 via-transparent to-transparent opacity-80"></div>
+            
+            <button (click)="toggleFav($event, item)" 
+              class="absolute top-5 left-5 w-12 h-12 rounded-2xl backdrop-blur-2xl flex items-center justify-center transition-all duration-300 z-20 group/fav"
+              [class.bg-red-600]="favService.isFavorite(item.id)"
+              [class.bg-black]="!favService.isFavorite(item.id)"
+              [class.bg-opacity-40]="!favService.isFavorite(item.id)"
+              [class.border]="!favService.isFavorite(item.id)"
+              [class.border-white/10]="!favService.isFavorite(item.id)">
+              <svg class="w-6 h-6 transition-transform group-hover/fav:scale-125" [class.fill-white]="favService.isFavorite(item.id)" [class.stroke-white]="!favService.isFavorite(item.id)" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4.318 6.318a4.5 4.5 0 000 6.364L12 20.364l7.682-7.682a4.5 4.5 0 00-6.364-6.364L12 7.636l-1.318-1.318a4.5 4.5 0 00-6.364 0z" />
+              </svg>
+            </button>
+
+            <!-- Media Type Badge -->
+            <div class="absolute top-5 right-5 backdrop-blur-md bg-white/10 border border-white/10 text-[8px] font-black text-white px-3 py-1.5 rounded-xl uppercase tracking-[0.2em]">
+              {{item.media_type || (item.title ? 'movie' : 'tv')}}
+            </div>
+
+            <div class="absolute inset-x-0 bottom-0 p-8 translate-y-6 group-hover:translate-y-0 opacity-0 group-hover:opacity-100 transition-all duration-500">
+              <h3 class="text-white font-black text-2xl leading-none uppercase italic tracking-tighter mb-2">{{item.title || item.name}}</h3>
+              <p class="text-[10px] font-black text-blue-500 uppercase tracking-widest italic">{{(item.release_date || item.first_air_date) | date:'yyyy'}}</p>
+            </div>
+          </div>
+
+          <!-- Footer Info -->
+          <div class="p-6 group-hover:opacity-0 transition-opacity duration-300">
+            <h3 class="font-black text-gray-900 dark:text-white text-sm uppercase tracking-tight truncate">{{item.title || item.name}}</h3>
+            <p class="text-[9px] font-bold text-gray-500 uppercase tracking-widest mt-1">{{(item.release_date || item.first_air_date) | date:'yyyy'}}</p>
+          </div>
+        </div>
+      }
+    </div>
+  } @else if (searchQuery.length > 2 && !isSearching()) {
+    <div class="flex flex-col items-center justify-center py-40 opacity-20">
+      <svg class="w-32 h-32 mb-8 text-gray-400 dark:text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1" d="M9.172 16.172a4 4 0 015.656 0M9 10h.01M15 10h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+      <p class="text-3xl font-black uppercase tracking-[0.2em] italic text-gray-900 dark:text-white">No results found in our archives</p>
+    </div>
+  } @else {
+    <div class="flex flex-col items-center justify-center py-40 opacity-10">
+      <p class="text-8xl font-black uppercase tracking-tighter italic text-gray-900 dark:text-white">Type to Discover</p>
+    </div>
+  }
+</section>
